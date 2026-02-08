@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>展示内容和代码</title>
+    <!-- 优化后的字体样式，提升可读性和兼容性 -->
+    <style>
+        body {
+            /* 优化字体家族：优先系统无衬线字体，保证跨平台兼容 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", 微软雅黑, Helvetica, Arial, sans-serif;
+            margin: 40px;
+            /* 增加行高，提升长文本可读性 */
+            line-height: 1.6;
+            /* 轻微字间距，优化中文显示 */
+            letter-spacing: 0.5px;
+            color: #333;
+        }
+        .title {
+            font-size: 20px;
+            color: #222;
+            font-weight: 600; /* 适中加粗，避免过粗 */
+            margin-bottom: 20px;
+            /* 标题单独行高 */
+            line-height: 1.4;
+        }
+        .content {
+            font-size: 16px;
+            color: #444; /* 加深文字颜色，提升对比度 */
+            margin: 10px 0 25px 0;
+            /* 段落间距优化 */
+            text-align: justify; /* 文本两端对齐，更整齐 */
+        }
+        .code-box {
+            background: #f8f8f8; /* 更柔和的背景色 */
+            padding: 20px;
+            border-radius: 6px;
+            /* 等宽字体优化，保证代码显示一致 */
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+            font-size: 14px;
+            line-height: 1.8; /* 代码行高，方便阅读 */
+            overflow-x: auto;
+            /* 轻微阴影，区分代码块 */
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        img {
+            max-width: 800px;
+            margin: 20px 0;
+            border: 1px solid #eee;
+            border-radius: 4px; /* 图片轻微圆角，更美观 */
+        }
+        /* 下载链接样式优化 */
+        a {
+            color: #2d7ff9;
+            text-decoration: none;
+        }
+        a:hover {
+            color: #1a68e0;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- 第一步：展示说明文字 -->
+    <div class="title">运行时可能遇到的困难</div>
+    <div class="content">
+        运行内存过大？<br>
+描述：生成的expr_maps目录下，单个patch占用超过服务器内存
+原因：一般是因为transcripts.max_height/max_width默认为3500/4000，大概占用300Gb；生成的patch数目过多，导致存储空间增大，patch大小和数目两者都与DAPI图像本身的体积有关，此消彼长。
+解决方法：若降低单个patch体积，可以降低transcripts.max_height/max_width为合适值；若降低总生成patch数目，则只能降低图像清晰度，比如提高affine.target_pix_um的值，一般提高两倍可以节省至1/4存储体积。
+    </div>
+    <div class="content">
+        affine如何设置？<br>
+target_pix_um：目标分辨率（μm / 像素）默认1.0
+base_pix_x/base_pix_y：DAPI 图像原始分辨率（μm / 像素）这个参考做实验时的摄像仪器说明，填错无影响，假设为1.0/1.0
+base_ts_x/base_ts_y：转录本原始分辨率（μm / 像素），如果转录本坐标值和图像像素数目对应，说明不需要缩放，那么这里就和base_pix_x/base_pix_y的值一致，如果坐标值是像素数目的n倍关系，那么就要求这里填写（1/n）pix。
+scale_pix_x：DAPI 图像缩放比例；不用自己填写，有默认
+scale_ts_x：转录本坐标缩放比例；不用自己填写，有默认
+    </div>
+    <div class="content">
+        预处理时间过长，如何快速排查程序是否能运行？<br>
+首先在文件标准格式不变的情况下对实验数据缩小至少量基因数目的文件，可使用脚本：快速运行脚本.py
+    </div>
+	
+    <div class="content">运行软件时我的yaml参数</div>
+    <pre class="code-box">
+<code>
+# 并行计算CPU数（建议≤32，64核易导致线程溢出）
+cpus: 8
+
+# 文件路径配置
+files:
+  data_dir: /home/benyu/BIDCell/BIDCell/mine/800output  # 输入根目录（存放原始数据）
+  fp_dapi: /home/benyu/BIDCell/BIDCell/mine/data/10/Mouse_brain_Adult_rotated_mirrored.tif  # 原始DAPI
+  fp_transcripts: /home/benyu/BIDCell/BIDCell/mine/data/10/Mouse_brain_Adult_transcripts.csv  # 原始转录本
+  fp_ref: /home/benyu/BIDCell/BIDCell/mine/data/10/expression_matrix.csv  # 
+  fp_pos_markers: /home/benyu/BIDCell/BIDCell/mine/data/10/positive.csv  #   
+  fp_neg_markers: /home/benyu/BIDCell/BIDCell/mine/data/10/negative.csv  #
+
+# 核分割相关（整图无需拼接FOV）
+nuclei_fovs:
+  stitch_nuclei_fovs: False
+
+# 核分割参数（核心修正：补充diameter，适配小鼠脑细胞）
+nuclei:
+  diameter:  10 # 小鼠脑细胞直径（像素），可填
+  skip_empty_nuclei: True
+
+# 转录本配置（匹配你的CSV列名）
+transcripts:
+  shift_to_origin: True  # 坐标偏移到原点
+  x_col: x  # CSV中x列名
+  y_col: y  # CSV中y列名
+  gene_col: geneID  # CSV中基因名列名
+  min_qv: 0  # 无质量值过滤，设0
+  transcripts_to_filter: []  # 无需过滤基因
+
+# 尺度转换
+affine:
+  target_pix_um: 2.0  # 目标分辨率2μm/像素
+  # 原始像素尺度：500nm/像素，解决以下2个参数内容
+  base_pix_x: 0.5
+  base_pix_y: 0.5
+  base_ts_x: 0.5 #转录本坐标像素尺度，一般与base_pix_x/y一致，除非需要放缩
+  base_ts_y: 0.5
+  # 全局偏移（抵消转录本超出核图像的部分）
+  global_shift_x: 0
+  global_shift_y: 0
+
+# 模型参数（适配小鼠脑数据）
+model_params:
+  name: custom
+  patch_size: 64  #
+  elongated: []  #无细长细胞
+
+# 训练参数
+training_params:
+  total_epochs: 1  #测试用，正式用10-20轮
+  total_steps: 50  #每轮50步，2000步保证模型收敛
+  ne_weight: 1.0
+  os_weight: 1.0
+  cc_weight: 1.0
+  ov_weight: 1.0
+  pos_weight: 1.0
+  neg_weight: 1.0
+
+# 测试参数（匹配训练参数）
+testing_params:
+  test_epoch: 1 #同上training_params
+  test_step: 50
+
+# 输出目录（自动使用data_dir下的model_outputs）
+experiment_dirs:
+  dir_id: last  # 使用最新生成的输出目录
+</code>
+    </pre>
+    <div class="content">
+        <a href="800.yaml" download="800.yaml">点击下载800.yaml文件</a>
+    </div>
+    <div class="content">对原始文件进行降低基因数目来快速运行</div>
+    <pre class="code-box">
+<code>
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+通用基因筛选脚本（适配多实验数据）
+===============================
+文件格式要求（必须满足）：
+1. 所有输入文件为CSV格式，编码UTF-8，逗号分隔，无多余空行；
+2. 转录本文件（transcripts_csv）：
+   - 必须包含基因名列（列名自定义，如geneID/gene_name）、x列、y列；
+   - 无索引列，第一行为列名（如：geneID,x,y）；
+3. 阳性/阴性标记基因文件（pos_csv/neg_csv）：
+   - 第一行第一个元素为空（双逗号开头），第一列为细胞类型列；
+   - 其余列为基因名，第一行为列名（如：,gene1,gene2,gene3）；
+4. 基因表达矩阵文件（exp_mat_csv）：
+   - 第一列为索引列（序号/细胞ID），无空值；
+   - 必须包含列名为"cell_type"和"ct_idx"的列；
+   - 其余列为基因名，第一行为列名（如：index,ct_idx,cell_type,gene1,gene2）；
+===============================
+使用说明：
+1. 修改下方「配置区」的变量，适配不同实验数据；
+2. 运行脚本：python gene_filter_template.py
+3. 输出文件自动保存到指定目录，格式与输入一致；
+===============================
+"""
+
+import pandas as pd
+import numpy as np
+import random
+import os
+from pathlib import Path
+
+# ===================== 配置区（根据实验数据修改，其余代码无需动）=====================
+# 1. 输入文件路径（核心：不同实验仅需修改此处路径）
+TRANSCRIPTS_CSV = "/home/benyu/BIDCell/BIDCell/mine/data/Mouse_brain_Adult_transcripts.csv"  # 转录本文件
+POS_CSV = "/home/benyu/BIDCell/BIDCell/mine/data/positive.csv"                              # 阳性标记基因文件
+NEG_CSV = "/home/benyu/BIDCell/BIDCell/mine/data/negative.csv"                              # 阴性标记基因文件
+EXP_MAT_CSV = "/home/benyu/BIDCell/BIDCell/mine/data/expression_matrix.csv"                 # 基因表达矩阵文件
+
+# 2. 列名自定义（适配不同文件的基因名列）
+FEATURE_GENE_COL = "geneID"  # 转录本文件的基因名列名（如其他文件是"gene_name"则改这里）
+
+# 3. 输出配置
+OUTPUT_DIR = "/home/benyu/BIDCell/BIDCell/mine/data/10"  # 生成文件保存目录
+FILTER_GENE_NUM = 5  # 筛选的基因数目，默认5，改为800即筛选800个
+
+# 4. 随机种子（固定值，保证筛选结果可复现）
+RANDOM_SEED = 42
+# ================================================================================
+
+# 初始化随机种子
+random.seed(RANDOM_SEED)
+np.random.seed(RANDOM_SEED)
+
+def create_output_dir():
+    """创建输出目录，若不存在则新建"""
+    Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
+    print(f"✅ 输出目录已准备：{OUTPUT_DIR}")
+
+def get_selected_genes():
+    """
+    从转录本文件提取唯一基因名，随机筛选指定数量
+    返回：筛选后的基因列表
+    """
+    print(f"\n🔍 开始读取转录本文件：{TRANSCRIPTS_CSV}")
+    # 读取转录本文件，仅保留基因名、x、y列
+    try:
+        df_trans = pd.read_csv(
+            TRANSCRIPTS_CSV,
+            usecols=[FEATURE_GENE_COL, "x", "y"]  # 按自定义列名读取
+        )
+    except Exception as e:
+        raise Exception(f"读取转录本文件失败：{e}\n请检查FEATURE_GENE_COL是否匹配文件列名")
+    
+    # 清洗基因名：去空、去nan、去首尾空格
+    df_trans = df_trans[
+        df_trans[FEATURE_GENE_COL].notna() & 
+        (df_trans[FEATURE_GENE_COL].astype(str).str.strip() != "")
+    ]
+    df_trans[FEATURE_GENE_COL] = df_trans[FEATURE_GENE_COL].astype(str).str.strip()
+    
+    # 提取唯一基因名
+    unique_genes = df_trans[FEATURE_GENE_COL].unique().tolist()
+    
+    # 校验基因数量是否足够
+    if len(unique_genes) < FILTER_GENE_NUM:
+        raise Exception(f"转录本文件唯一基因数不足{FILTER_GENE_NUM}个（仅{len(unique_genes)}个）")
+    
+    # 随机筛选指定数量基因
+    selected_genes = random.sample(unique_genes, FILTER_GENE_NUM)
+    print(f"✅ 随机筛选{FILTER_GENE_NUM}个唯一基因名完成")
+    return selected_genes, df_trans
+
+def process_transcripts(selected_genes, df_trans):
+    """
+    处理转录本文件：保留基因名、x、y列 + 筛选基因的所有行
+    """
+    print("\n🔍 处理转录本文件")
+    # 筛选对应基因的所有行
+    df_selected = df_trans[df_trans[FEATURE_GENE_COL].isin(selected_genes)]
+    # 保存文件（无索引，保留列名）
+    save_path = os.path.join(OUTPUT_DIR, os.path.basename(TRANSCRIPTS_CSV))
+    df_selected.to_csv(save_path, index=False, encoding="utf-8")
+    print(f"✅ 转录本文件保存至：{save_path}（共{len(df_selected)}行）")
+
+def process_pos_neg(csv_path, selected_genes):
+    """
+    处理阳性/阴性标记基因文件：
+    1. 双逗号开头（第一行第一个为空）
+    2. 保留第一列（细胞类型列）整列 + 匹配基因列
+    """
+    file_name = os.path.basename(csv_path)
+    print(f"\n🔍 处理{file_name}")
+    
+    # 读取原始文件
+    with open(csv_path, "r", encoding="utf-8") as f:
+        header = f.readline().strip()  # 第一行列名（双逗号开头）
+        all_lines = [line.strip() for line in f.readlines() if line.strip()]  # 数据行
+    
+    # 解析列名
+    header_cols = header.split(",")
+    header_cols = [col.strip() if col else "" for col in header_cols]
+    
+    # 筛选匹配的基因列索引（排除第一个空列）
+    match_gene_idx = [
+        i for i, col in enumerate(header_cols) 
+        if i > 0 and col in selected_genes
+    ]
+    # 保留列：第一列（0） + 匹配基因列
+    keep_cols = [0] + match_gene_idx
+    
+    # 重构新header（双逗号开头）
+    new_header = [""] + [header_cols[i] for i in match_gene_idx]
+    new_header_str = ",".join(new_header)
+    
+    # 重构数据行
+    new_lines = []
+    for line in all_lines:
+        line_cols = line.split(",")
+        line_cols += [""] * (len(header_cols) - len(line_cols))  # 补全列数
+        new_line = [line_cols[i] for i in keep_cols]
+        new_lines.append(",".join(new_line))
+    
+    # 保存文件
+    save_path = os.path.join(OUTPUT_DIR, file_name)
+    with open(save_path, "w", encoding="utf-8") as f:
+        f.write(new_header_str + "\n")
+        f.write("\n".join(new_lines))
+    print(f"✅ {file_name}保存至：{save_path}（保留列数：{len(keep_cols)}）")
+
+def process_exp_mat(selected_genes):
+    """
+    处理基因表达矩阵文件：
+    1. 保留第一列（索引列）、cell_type列、ct_idx列；
+    2. 其余列筛选匹配的基因列；
+    3. 无开头空列，保留原始格式；
+    """
+    print("\n🔍 处理基因表达矩阵文件")
+    # 读取原始文件
+    with open(EXP_MAT_CSV, "r", encoding="utf-8") as f:
+        header = f.readline().strip()  # 第一行列名
+        all_lines = [line.strip() for line in f.readlines() if line.strip()]  # 数据行
+    
+    # 解析列名
+    header_cols = header.split(",")
+    header_cols = [col.strip() if col else "" for col in header_cols]
+    
+    # 校验是否包含cell_type和ct_idx列
+    required_cols = ["cell_type", "ct_idx"]
+    missing_cols = [col for col in required_cols if col not in header_cols]
+    if missing_cols:
+        raise Exception(f"表达矩阵文件缺少必需列：{missing_cols}\n请检查文件是否包含cell_type和ct_idx列")
+    
+    # 拆分列：第一列（索引列）、cell_type列、ct_idx列、其余基因列
+    idx_col_idx = 0  # 第一列是索引列
+    ct_idx_col_idx = header_cols.index("ct_idx")  # ct_idx列索引
+    cell_type_col_idx = header_cols.index("cell_type")  # cell_type列索引
+    
+    # 提取所有基因列（排除索引、ct_idx、cell_type列）
+    gene_col_idxs = [
+        i for i in range(len(header_cols)) 
+        if i not in [idx_col_idx, ct_idx_col_idx, cell_type_col_idx]
+    ]
+    gene_cols = [header_cols[i] for i in gene_col_idxs]
+    
+    # 筛选匹配的基因列索引
+    match_gene_idx_in_gene_cols = [
+        i for i, col in enumerate(gene_cols) 
+        if col in selected_genes
+    ]
+    # 转换为原始header的索引
+    match_header_idx = [
+        gene_col_idxs[i] for i in match_gene_idx_in_gene_cols
+    ]
+    
+    # 保留列：索引列 + ct_idx列 + cell_type列 + 匹配基因列
+    keep_cols = [idx_col_idx, ct_idx_col_idx, cell_type_col_idx] + match_header_idx
+    
+    # 重构新header
+    new_header = [header_cols[i] for i in keep_cols]
+    new_header_str = ",".join(new_header)
+    
+    # 重构数据行
+    new_lines = []
+    for line in all_lines:
+        line_cols = line.split(",")
+        line_cols += [""] * (len(header_cols) - len(line_cols))  # 补全列数
+        new_line = [line_cols[i] for i in keep_cols]
+        new_lines.append(",".join(new_line))
+    
+    # 保存文件
+    save_path = os.path.join(OUTPUT_DIR, os.path.basename(EXP_MAT_CSV))
+    with open(save_path, "w", encoding="utf-8") as f:
+        f.write(new_header_str + "\n")
+        f.write("\n".join(new_lines))
+    print(f"✅ 表达矩阵文件保存至：{save_path}（保留列数：{len(keep_cols)}）")
+
+def main():
+    try:
+        # 1. 创建输出目录
+        create_output_dir()
+        # 2. 获取筛选的基因列表
+        selected_genes, df_trans = get_selected_genes()
+        # 3. 处理转录本文件
+        process_transcripts(selected_genes, df_trans)
+        # 4. 处理阳性/阴性标记基因文件
+        process_pos_neg(POS_CSV, selected_genes)
+        process_pos_neg(NEG_CSV, selected_genes)
+        # 5. 处理基因表达矩阵文件
+        process_exp_mat(selected_genes)
+        
+        print(f"\n🎉 所有文件处理完成！")
+        print(f"📌 筛选基因数：{FILTER_GENE_NUM}")
+        print(f"📌 输出目录：{OUTPUT_DIR}")
+    except Exception as e:
+        print(f"\n❌ 处理失败：{str(e)}")
+
+if __name__ == "__main__":
+    main()
+</code>
+    </pre>
+    <!-- 可选：添加代码文件下载链接，方便读者下载 -->
+    <div class="content">
+        <a href="快速运行脚本.py" download="快速运行脚本.py">点击下载快速运行脚本.py</a>
+    </div>
+</body>
+</html>
