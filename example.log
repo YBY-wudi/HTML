@@ -1,0 +1,117 @@
+nohup: ignoring input
+### Preprocessing ###
+
+Reading DAPI image
+/home/benyu/BIDCell/BIDCell/example_data/dataset_xenium_breast1_small/morphology_mip_small.tif
+DAPI shape h: 1800 w: 2400
+Segmenting DAPI patches h: 1800 w: 2400
+Nuclei image h: 382 w: 510
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:11<00:00, 191.08s/it]100%|██████████| 1/1 [03:11<00:00, 191.08s/it]
+Finished segmenting, found 710 nuclei
+Loading transcripts file
+   Unnamed: 0    transcript_id  cell_id  ...  y_location z_location         qv
+0     2565587  281496451551924       -1  ...   469.34515  10.958567  40.000000
+1     2565590  281496451551927    44769  ...   327.25198  15.099401  40.000000
+2     2565591  281496451551928    45392  ...   577.32130  11.937755  20.782797
+3     2565592  281496451551929    46672  ...   365.75200  10.617414  40.000000
+4     2565595  281496451551932       -1  ...   409.68720  11.384081  40.000000
+
+[5 rows x 9 columns]
+Filtering transcripts
+Finished filtering
+Saving csv...
+<bound method NDFrame.head of         Unnamed: 0    transcript_id  cell_id  ...  y_location z_location         qv
+0          2565587  281496451551924       -1  ...         257  10.958567  40.000000
+1          2565590  281496451551927    44769  ...         115  15.099401  40.000000
+2          2565591  281496451551928    45392  ...         365  11.937755  20.782797
+3          2565592  281496451551929    46672  ...         154  10.617414  40.000000
+4          2565595  281496451551932       -1  ...         198  11.384081  40.000000
+...            ...              ...      ...  ...         ...        ...        ...
+186141     3940032  281500747163393    43575  ...         243  16.281252  35.923073
+186142     3940037  281500747163399    43517  ...           2  15.730230  40.000000
+186143     3940039  281500747163401    43534  ...          37  15.751373  27.767600
+186144     3940041  281500747163403    43543  ...         299  12.549458  40.000000
+186145     3940042  281500747163404    43530  ...          26  17.624292  28.487734
+
+[186146 rows x 9 columns]>
+(186146, 9)
+313 unique genes
+Total height 382, width 510
+Converting to maps
+  0%|          | 0/1 [00:00<?, ?it/s]Patch: (0, 382, 0, 510)
+
+  0%|          | 0/313 [00:00<?, ?it/s][A
+ 13%|█▎        | 42/313 [00:00<00:00, 413.11it/s][A
+ 31%|███       | 97/313 [00:00<00:00, 488.99it/s][A
+ 49%|████▉     | 153/313 [00:00<00:00, 517.95it/s][A
+ 67%|██████▋   | 209/313 [00:00<00:00, 532.04it/s][A
+ 85%|████████▍ | 265/313 [00:00<00:00, 539.77it/s][A100%|██████████| 313/313 [00:00<00:00, 526.58it/s]
+100%|██████████| 1/1 [00:09<00:00,  9.02s/it]100%|██████████| 1/1 [00:09<00:00,  9.02s/it]
+Saved all maps
+(382, 510)
+Processing /home/benyu/BIDCell/BIDCell/example_data/dataset_xenium_breast1_small/expr_maps/all_genes_0_382_0_510.hdf5
+Loaded gene expr maps from /home/benyu/BIDCell/BIDCell/example_data/dataset_xenium_breast1_small/expr_maps/all_genes_0_382_0_510.hdf5
+[0, 382, 0, 510]
+Shift by 0
+88 patches
+  0%|          | 0/88 [00:00<?, ?it/s] 24%|██▍       | 21/88 [00:00<00:00, 207.23it/s] 66%|██████▌   | 58/88 [00:00<00:00, 301.75it/s]100%|██████████| 88/88 [00:00<00:00, 312.93it/s]
+Shift by 24
+70 patches
+  0%|          | 0/70 [00:00<?, ?it/s] 57%|█████▋    | 40/70 [00:00<00:00, 396.76it/s]100%|██████████| 70/70 [00:00<00:00, 403.29it/s]
+Number of cells 710
+Number of splits for multiprocessing: 8
+Done
+Number of cells: 710
+Number of splits for multiprocessing: 8
+Computing simple annotation
+
+### Training ###
+
+2026-03-07 03:08:13,239 INFO Initialising model
+Number of genes: 313
+2026-03-07 03:08:14,222 INFO Preparing data
+Loaded nuclei
+(382, 510)
+63 patches available
+Cell types: ['B', 'CD4Tconv/Treg', 'CD8T/CD8Tex', 'DC', 'Endothelial', 'Epithelial', 'Fibroblasts', 'Malignant', 'Mast', 'Mono/Macro', 'Myofibroblasts', 'NK', 'Neutrophils', 'Plasma', 'SMC']
+2026-03-07 03:08:14,285 INFO Total number of training examples: 63
+2026-03-07 03:08:14,287 INFO Begin training
+
+Epoch = 1  lr = 1e-05
+Epoch[1/1], Step[0], Loss:4600.2432
+2026-03-07 03:08:51,179 INFO Model saved: /home/benyu/BIDCell/BIDCell/example_data/dataset_xenium_breast1_small/model_outputs/2026_03_07_03_08_13/models/epoch_1_step_0.pth
+2026-03-07 04:01:46,158 INFO Model saved: /home/benyu/BIDCell/BIDCell/example_data/dataset_xenium_breast1_small/model_outputs/2026_03_07_03_08_13/models/epoch_1_step_60.pth
+2026-03-07 04:03:01,847 INFO Training finished
+
+### Predict ###
+
+2026-03-07 04:03:02,171 INFO Initialising model
+Number of genes: 313
+2026-03-07 04:03:02,624 INFO Preparing data
+Loaded nuclei
+(382, 510)
+88 patches available
+Cell types: ['B', 'CD4Tconv/Treg', 'CD8T/CD8Tex', 'DC', 'Endothelial', 'Epithelial', 'Fibroblasts', 'Malignant', 'Mast', 'Mono/Macro', 'Myofibroblasts', 'NK', 'Neutrophils', 'Plasma', 'SMC']
+2026-03-07 04:03:02,654 INFO Total number of patches: 88
+2026-03-07 04:03:02,654 INFO Begin prediction
+Predict using /home/benyu/BIDCell/BIDCell/example_data/dataset_xenium_breast1_small/model_outputs/去掉参考基因后两列_往后如此/models/epoch_1_step_60.pth
+2026-03-07 04:17:24,143 INFO Preparing data
+Loaded nuclei
+(382, 510)
+70 patches available
+Cell types: ['B', 'CD4Tconv/Treg', 'CD8T/CD8Tex', 'DC', 'Endothelial', 'Epithelial', 'Fibroblasts', 'Malignant', 'Mast', 'Mono/Macro', 'Myofibroblasts', 'NK', 'Neutrophils', 'Plasma', 'SMC']
+2026-03-07 04:17:24,179 INFO Total number of patches: 70
+2026-03-07 04:17:24,179 INFO Begin prediction
+Predict using /home/benyu/BIDCell/BIDCell/example_data/dataset_xenium_breast1_small/model_outputs/去掉参考基因后两列_往后如此/models/epoch_1_step_60.pth
+2026-03-07 04:29:33,548 INFO Finished
+Combining predictions
+2 patches available
+Num multiprocessing splits: 8
+Processing...
+Combining results
+Saved segmentation to /home/benyu/BIDCell/BIDCell/example_data/dataset_xenium_breast1_small/model_outputs/去掉参考基因后两列_往后如此/test_output/epoch_1_step_60_connected.tif
+Number of cells 710
+Number of splits for multiprocessing: 8
+Done
+
+### Done ###
