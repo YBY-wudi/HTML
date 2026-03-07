@@ -120,6 +120,7 @@ tail -f 1.log
 参数说明
 所有参数的详细解释请参考 [parameter.md](parameter.md)。
 ## 9. 文件输出说明
+一般运行日志：[example.log](example.log)。
 输出结构:
 整体输出结构参考 [structure.txt](structure.txt)，核心文件说明：
 all_gene_names.txt：所有基因名清单（文件名自解释）
@@ -127,4 +128,5 @@ all_gene_names.txt：所有基因名清单（文件名自解释）
 特殊文件处理:
 路径：/model_outputs/2026_01_10_08_19_51/test_output/epoch_1_step_60_connected
 该目录下的 PNG 文件可直接用普通查看器显示；若 PNG 数量为 n²（n 的平方），可使用 [cut.py](cut.py) 拼接为整图（需传入目录路径和相关参数）
+
 
