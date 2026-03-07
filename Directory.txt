@@ -1,0 +1,60 @@
+├── Figure1.png
+├── LICENSE
+├── README.md
+├── bidcell
+│   ├── BIDCellModel.py
+│   ├── __init__.py
+│   ├── __pycache__
+│   │   ├── BIDCellModel.cpython-310.pyc
+│   │   ├── BIDCellModel.cpython-39.pyc
+│   │   ├── __init__.cpython-310.pyc
+│   │   ├── __init__.cpython-39.pyc
+│   │   ├── config.cpython-310.pyc
+│   │   └── config.cpython-39.pyc
+│   ├── config.py
+│   ├── example_params
+│   │   ├── cosmx.yaml
+│   │   ├── merscope.yaml
+│   │   ├── small_example.yaml
+│   │   ├── stereoseq.yaml
+│   │   └── xenium.yaml
+│   ├── model
+│   │   ├── __pycache__
+│   │   │   └── postprocess_predictions.cpython-310.pyc
+│   │   ├── dataio
+│   │   │   └── dataset_input.py
+│   │   ├── model
+│   │   │   ├── intialisation.py
+│   │   │   ├── layers.py
+│   │   │   ├── losses.py
+│   │   │   └── model.py
+│   │   ├── postprocess_predictions.py
+│   │   ├── predict.py
+│   │   ├── train.py
+│   │   └── utils
+│   │       └── utils.py
+│   └── processing
+│       ├── cell_gene_matrix.py
+│       ├── nuclei_segmentation.py
+│       ├── nuclei_stitch_fov.py
+│       ├── preannotate.py
+│       ├── transcript_patches.py
+│       ├── transcripts.py
+│       └── utils.py
+├── data
+│   ├── dataset_xenium_breast1_small
+│   │   ├── morphology_mip_small.tif
+│   │   └── transcripts_small.csv
+│   ├── example_mousebrain_genes.txt
+│   └── sc_references
+│       ├── sc_breast.csv
+│       ├── sc_breast_markers_neg.csv
+│       └── sc_breast_markers_pos.csv
+├── example_small.py
+├── path输出
+├── pdm.lock
+├── pyproject.toml
+├── setup.cfg
+├── params_small_example.yaml
+└── tests
+    └── __init__.py
