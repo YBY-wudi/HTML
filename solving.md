@@ -34,7 +34,6 @@ pip install numpy==1.24.0 -i https://pypi.org/simple/
 
 若安装失败，可选安装imagecodecs（二选一）
 ```bash
-若安装失败，可选安装imagecodecs（二选一）
 pdm add imagecodecs==2023.9.4 -i https://pypi.org/simple/
 # 或使用conda安装（推荐解决依赖问题）
 conda install -c conda-forge imagecodecs=2023.9.4 -y
@@ -96,11 +95,11 @@ fp_neg_markers	无首行空值，行名为集合 B（细胞类型），列名为
 用于转换 / 可视化高比特深度 TIFF 图片（解决全黑 / 显示异常问题）
 
 将8位可视图片转换为高比特深度（UInt16）
-```bash
+```python
 gdal_translate -ot UInt16 -scale 0 255 256 65535  input.tif output.tif
 ```
 将高比特深度图片转换为8位可视格式
-```bash
+```python
 gdal_translate -ot Byte -scale input.tif output.tif
 ```
 ## 8. 运行步骤
@@ -128,5 +127,3 @@ all_gene_names.txt：所有基因名清单（文件名自解释）
 特殊文件处理:
 路径：/model_outputs/2026_01_10_08_19_51/test_output/epoch_1_step_60_connected
 该目录下的 PNG 文件可直接用普通查看器显示；若 PNG 数量为 n²（n 的平方），可使用 [cut.py](cut.py) 拼接为整图（需传入目录路径和相关参数）
-
-
